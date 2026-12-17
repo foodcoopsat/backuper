@@ -3,6 +3,8 @@ set -e
 
 LOGFILE="/var/log/borg/borgbackup.log"
 
+install -m 600 /run/secrets/storage_box_ssh_key /root/.ssh/borg_storagebox
+
 function log () {
     echo "$(date "+%m-%d-%Y %T"): $1" 2>1 | tee -a $LOGFILE
 }
@@ -82,9 +84,10 @@ log "Backup to local finished ----------------------"
 
 log "Create remote borg backup"
 
-export BORG_REPO=/backup_storage_remote/borgrepo
+export BORG_REPO='ssh://storagebox/./backups/igfc-srv01'
+export BORG_REMOTE_PATH='borg-1.4'
 
-borg create --compression lz4 ::'{hostname}-{now}' /backup \
+borg create --compression zstd,3 ::'{hostname}-{now}' /backup \
     --exclude /backup/nextcloud_data/nextcloud.log
 
 log "Prune remote borg backup"

@@ -9,14 +9,16 @@ FROM alpine:3.22
 # Alpine 3.23+ drops postgresql15-client entirely: do not bump the base image
 # unless the database server is upgraded too.
 RUN apk add --no-cache \
-  mariadb-client=11.4.13-r0 \
-  postgresql15-client=15.19-r0 \
+  mariadb-client~11.4 \
+  postgresql15-client~15 \
   borgbackup \
+  openssh-client \
   redis
 
 COPY create-backup /etc/periodic/daily
 RUN chmod +x /etc/periodic/daily/create-backup
 
+RUN mkdir /root/.ssh && chmod 0700 /root/.ssh
 
 RUN ln -sf /dev/stdout /var/log/borgbackup.log
 
